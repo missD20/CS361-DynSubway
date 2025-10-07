@@ -25,33 +25,43 @@ public class Subway {
      * Count the number of ways we can go from station 0 to station destination
      * traversing exactly nSteps edges.
      */
+
+//
     long tripCounter(int destination, int nSteps) {
-          if (nSteps == 1)
-            {
-              // Base case: We can do this in 1 step if destination is
-              // directly connected to 0.
-              if (connected[0][destination])
-                return 1;
-              else
-                return 0;
-            }
-          else
-            {
-              // General case: We can get to destination in nSteps steps if
-              // we can get to station S in (nSteps-1) steps and if S connects
-              // to destination.
-              long totalTrips = 0;
-              for (int S = 0; S < nStations; ++S)
-                {
-                  if (connected[S][destination])
-                    {
-                      // Recursive call
-                      totalTrips += tripCounter (S, nSteps-1);
+        // The size is (nSteps + 1) to include step 0, and (nStations) for stations 0 to N-1.
+        // The result can be large so it is better to use the 'long' type
+        long[][] dp = new long[nSteps + 1][nStations];
+
+        // 1. Initialization (Step t=0)
+        // If we do nothing we can be at station 0 in 0 steps.
+        dp[0][0] = 1;
+        // All other stations are inaccessible in 0 steps.
+
+        // 2. Filling the PD matrix from t=1 to nSteps
+        for (int t = 1; t <= nSteps; ++t) {
+            for (int j = 0; j < nStations; ++j) {
+                // dp[t][j] represents the number of paths of length t ending at station j... I think
+
+                // To get to station 'j' in t step, we must come from a neighbor 'i' which was reachable in (t-1) step.
+                long totalTripsTo_j = 0;
+
+                // We iterate over all stations 'i'
+                for (int i = 0; i < nStations; ++i) {
+
+                    // Condition 1: If i is directly connected with j
+                    if (connected[i][j]) {
+                        // Condition 2: We add the number of paths that arrived at 'i' in (t-1) steps.
+                        totalTripsTo_j += dp[t - 1][i];
                     }
                 }
-              return totalTrips;
+                // Finally, we return the number of paths that end at the destination
+                dp[t][j] = totalTripsTo_j;
             }
         }
+
+        //  3. Résultat Final
+        return dp[nSteps][destination];
+    }
 
     // Read the subway description and
     // print the number of possible trips.
